@@ -1,0 +1,2125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Horas Extras · Colombia 2026</title>
+  <style>
+    /* ==========================================================================
+       1. VARIABLES DE DISEÑO Y RESET (100% AUTÓNOMO, SIN DEPENDENCIAS EXTERNAS)
+       ========================================================================== */
+    :root {
+      --bg-canvas: #F8F9FA;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F3F4F6;
+      --text-ink: #111827;
+      --text-secondary: #374151;
+      --text-muted: #6B7280;
+      --text-placeholder: #9CA3AF;
+      --accent: #111827;
+      --accent-hover: #1F2937;
+      --day-bg: #FEF3C7;
+      --day-text: #92400E;
+      --day-border: #FDE68A;
+      --night-bg: #E0E7FF;
+      --night-text: #3730A3;
+      --night-border: #C7D2FE;
+      --success-bg: #ECFDF5;
+      --success-text: #065F46;
+      --danger: #DC2626;
+      --danger-bg: #FEF2F2;
+      --danger-border: rgba(220, 38, 38, 0.22);
+      --hairline: rgba(17, 24, 39, 0.08);
+      --hairline-strong: rgba(17, 24, 39, 0.15);
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-full: 9999px;
+      --shadow-xs: 0 1px 2px rgba(17, 24, 39, 0.04);
+      --shadow-sm: 0 2px 8px rgba(17, 24, 39, 0.05);
+      --ease-snappy: cubic-bezier(0.32, 0.72, 0, 1);
+      --font-ui: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-ink);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(17, 24, 39, 0.16);
+      border-radius: var(--radius-full);
+    }
+
+    /* ==========================================================================
+       2. BARRA SUPERIOR FIJA
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    .status-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: var(--radius-full);
+      background: #10B981;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Botones */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: transform 150ms var(--ease-snappy), background-color 150ms var(--ease-snappy), border-color 150ms var(--ease-snappy), color 150ms var(--ease-snappy);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .btn-ghost {
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+    }
+    .btn-ghost:hover {
+      background: var(--bg-subtle);
+      color: var(--text-ink);
+    }
+
+    .btn-ghost-danger {
+      color: var(--text-muted);
+      border: 1px solid transparent;
+    }
+    .btn-ghost-danger:hover {
+      color: var(--danger);
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+    }
+
+    .btn-secondary {
+      color: var(--text-ink);
+      background: var(--bg-surface);
+      border: 1px solid var(--hairline-strong);
+      box-shadow: var(--shadow-xs);
+    }
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+    }
+
+    .btn-primary {
+      color: #FFFFFF;
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 0 14px;
+      box-shadow: var(--shadow-xs);
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-danger-solid {
+      color: #FFFFFF;
+      background: var(--danger);
+      border: 1px solid var(--danger);
+    }
+    .btn-danger-solid:hover {
+      background: #B91C1C;
+    }
+
+    .btn-icon {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 150ms var(--ease-snappy), color 150ms var(--ease-snappy);
+    }
+    .btn-icon:hover {
+      color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .hide-xs {
+      display: none;
+    }
+
+    /* ==========================================================================
+       3. CONTENEDOR PRINCIPAL Y TARJETAS
+       ========================================================================== */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-ink);
+    }
+
+    .card-subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .card-body {
+      padding: 18px;
+    }
+
+    /* ==========================================================================
+       4. SECCIÓN 1: SALARIO BASE + TARIFAS AL LADO
+       ========================================================================== */
+    .top-split {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 13px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .inline-link-btn {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-ink);
+      background: var(--bg-subtle);
+      padding: 2px 7px;
+      border-radius: var(--radius-sm);
+      transition: background-color 150ms var(--ease-snappy);
+    }
+    .inline-link-btn:hover {
+      background: #E5E7EB;
+    }
+
+    .ui-input, .ui-select {
+      width: 100%;
+      height: 36px;
+      background: #FFFFFF;
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-md);
+      padding: 0 10px;
+      font-size: 13px;
+      color: var(--text-ink);
+      outline: none;
+      transition: border-color 150ms var(--ease-snappy), box-shadow 150ms var(--ease-snappy);
+    }
+
+    .ui-input::placeholder {
+      color: var(--text-placeholder);
+    }
+
+    .ui-input:focus, .ui-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
+    }
+
+    .ui-select-compact {
+      width: 100%;
+      max-width: 225px;
+      height: 30px;
+      background: #FFFFFF;
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-sm);
+      padding: 0 8px;
+      font-size: 11.5px;
+      color: var(--text-ink);
+      outline: none;
+    }
+    .ui-select-compact:focus {
+      border-color: var(--accent);
+    }
+
+    .hourly-box {
+      height: 36px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-ink);
+    }
+
+    .hourly-box small {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .rate-pct {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .rate-formula {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       5. TARJETAS KPI EN TIEMPO REAL
+       ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-card.is-highlight {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .kpi-card.is-highlight .kpi-label {
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .kpi-value {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .kpi-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .kpi-card.is-highlight .kpi-meta {
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    /* ==========================================================================
+       6. FORMULARIO DE REGISTRO DE DÍAS Y VISTA PREVIA EN VIVO
+       ========================================================================== */
+    .day-form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .live-preview-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-canvas);
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .live-summary-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--hairline-strong);
+    }
+
+    .live-summary-line strong {
+      color: var(--text-ink);
+    }
+
+    .live-selectors-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .live-slot {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .live-slot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .live-slot-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .live-total-pill {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .live-total-pill span {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .live-total-pill strong {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-ink);
+    }
+
+    /* Badges Diurna / Nocturna */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+    }
+
+    .badge-day {
+      background: var(--day-bg);
+      color: var(--day-text);
+      border: 1px solid var(--day-border);
+    }
+
+    .badge-night {
+      background: var(--night-bg);
+      color: var(--night-text);
+      border: 1px solid var(--night-border);
+    }
+
+    .badge-muted {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       7. TABLAS DE REGISTRO Y LIQUIDACIÓN
+       ========================================================================== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 12.5px;
+    }
+
+    .entries-table {
+      min-width: 820px;
+    }
+
+    .breakdown-table {
+      min-width: 100%;
+    }
+
+    thead th {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--bg-canvas);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--hairline);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--hairline);
+      vertical-align: middle;
+      color: var(--text-ink);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tfoot td {
+      padding: 12px 14px;
+      border-top: 1.5px solid var(--text-ink);
+      font-weight: 700;
+      font-size: 13px;
+      background: var(--bg-canvas);
+    }
+
+    .num {
+      text-align: right;
+    }
+
+    .cell-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cell-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .empty-row {
+      text-align: center;
+      padding: 32px 16px !important;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .split-bottom {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .note-strip {
+      padding: 12px 18px;
+      background: var(--bg-canvas);
+      border-top: 1px solid var(--hairline);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    /* ==========================================================================
+       8. MODAL DE CONFIRMACIÓN Y TOAST (SIN alert/confirm)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(17, 24, 39, 0.36);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.16);
+      max-width: 380px;
+      width: 100%;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .modal-desc {
+      margin: 5px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    #toast-container {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    .toast {
+      transform: translate(-50%, 0);
+      background: var(--text-ink);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 10px 16px;
+      border-radius: var(--radius-full);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      animation: toastIn 200ms var(--ease-snappy) forwards;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to   { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    /* ==========================================================================
+       9. RESPONSIVIDAD (TABLET Y ESCRITORIO)
+       ========================================================================== */
+    @media (min-width: 640px) {
+      .topbar-inner { padding: 0 24px; }
+      .container { padding: 24px 24px 56px; }
+      .brand-sub, .status-pill, .hide-xs { display: inline-flex; }
+      .brand-sub { display: block; }
+      .config-grid { grid-template-columns: repeat(2, 1fr); }
+      .day-form-grid { grid-template-columns: repeat(2, 1fr); }
+      .live-selectors-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (min-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+      .live-selectors-grid { grid-template-columns: 1.2fr 1.2fr 0.75fr; }
+    }
+
+    @media (min-width: 1024px) {
+      .top-split { grid-template-columns: 1.05fr 1fr; }
+      .day-form-grid { grid-template-columns: 1.25fr 0.9fr 0.9fr 0.9fr 0.95fr auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       BARRA SUPERIOR
+       ======================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">HE</div>
+        <div class="brand-text">
+          <h1 class="brand-title">Horas Extras</h1>
+          <p class="brand-sub">Colombia 2026 (Post-Julio/Agosto · 210 h · Nocturna 7:00 p. m. – 6:00 a. m.)</p>
+        </div>
+        <span id="autosave-pill" class="status-pill">
+          <span class="status-dot"></span>
+          <span>Guardado local</span>
+        </span>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-sample" type="button" class="btn btn-ghost" title="Cargar turnos de ejemplo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+          <span class="hide-xs">Ejemplo</span>
+        </button>
+
+        <button id="btn-clear" type="button" class="btn btn-ghost-danger" title="Limpiar todos los registros">
+          <span>Limpiar</span>
+        </button>
+
+        <button id="btn-download-pdf" type="button" class="btn btn-primary" title="Descargar reporte minimalista en PDF">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Descargar PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       CONTENIDO PRINCIPAL
+       ======================================================================== -->
+  <main class="container">
+
+    <!-- 1. DATOS DEL EMPLEADO Y SALARIO BASE + TABLA DE TARIFAS (BASE + %) AL LADO -->
+    <section class="top-split">
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">1. Datos del Empleado y Salario Base</h2>
+            <p class="card-subtitle">La hora ordinaria base resulta de dividir el salario mensual entre las horas del mes (210 h en 2026).</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="config-grid">
+            <div class="field-group">
+              <label class="field-label" for="cfg-name">Nombre del empleado</label>
+              <input id="cfg-name" type="text" class="ui-input" placeholder="Ej. Camilo Andrés Rojas" />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="cfg-doc">Documento / Cargo (opcional)</label>
+              <input id="cfg-doc" type="text" class="ui-input" placeholder="Ej. CC 1.000.000.000 · Auxiliar" />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="cfg-period">Período</label>
+              <input id="cfg-period" type="text" class="ui-input" placeholder="Ej. 1 al 15 de Diciembre 2026" />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="cfg-salary">
+                <span>Salario mensual (COP)</span>
+                <button id="btn-smlmv" type="button" class="inline-link-btn">SMLMV 2026</button>
+              </label>
+              <input id="cfg-salary" type="number" min="0" step="1000" class="ui-input tabular" />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="cfg-divisor">Divisor mensual (horas)</label>
+              <input id="cfg-divisor" type="number" min="1" max="300" step="1" class="ui-input tabular" />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="cfg-stipulated">Horas estipuladas por día</label>
+              <input id="cfg-stipulated" type="number" min="0" max="24" step="0.25" class="ui-input tabular" />
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">Valor hora ordinaria (Base)</span>
+              <div class="hourly-box tabular">
+                <span id="out-hourly-rate">$ 8.338</span>
+                <small id="out-hourly-formula">÷ 210 h</small>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="cfg-default-break">Descanso por defecto (min)</label>
+              <input id="cfg-default-break" type="number" min="0" max="360" step="5" class="ui-input tabular" />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Valor Hora por Concepto (Base + %)</h2>
+            <p class="card-subtitle">Cada concepto suma la hora base (<strong id="ref-base-inline">$ 8.338</strong>) más el porcentaje aplicado (÷ <span id="ref-divisor">210</span> h).</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="breakdown-table">
+            <thead>
+              <tr>
+                <th>Concepto</th>
+                <th class="num">Cálculo (Base + %)</th>
+                <th class="num">Valor Hora</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-rates"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- 2. TARJETAS KPI EN TIEMPO REAL -->
+    <section class="kpi-grid" aria-label="Indicadores del período">
+      <div class="kpi-card">
+        <span class="kpi-label">Horas trabajadas netas</span>
+        <span id="kpi-worked" class="kpi-value tabular">0.00 h</span>
+        <span id="kpi-days" class="kpi-meta">0 días registrados</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Horas excedentes totales</span>
+        <span id="kpi-extra" class="kpi-value tabular">0.00 h</span>
+        <span class="kpi-meta">Netas − Estipuladas</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Clasificación Diurna / Nocturna</span>
+        <span id="kpi-split" class="kpi-value tabular">0.00 / 0.00 h</span>
+        <span class="kpi-meta">Diurna 6a–7p · Nocturna 7p–6a</span>
+      </div>
+      <div class="kpi-card is-highlight">
+        <span class="kpi-label">Total liquidación sugerida</span>
+        <span id="kpi-total" class="kpi-value tabular">$ 0</span>
+        <span class="kpi-meta">Según conceptos seleccionados</span>
+      </div>
+    </section>
+
+    <!-- 3. REGISTRAR DÍA / TURNO -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">2. Registrar Día y Horario</h2>
+          <p class="card-subtitle">Se calculan las horas diurnas (6:00 a. m. – 7:00 p. m.) y nocturnas (7:00 p. m. – 6:00 a. m.), y tú eliges el concepto exacto a liquidar.</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <form id="day-form">
+          <div class="day-form-grid">
+            <div class="field-group">
+              <label class="field-label" for="in-date">Fecha</label>
+              <input id="in-date" type="date" class="ui-input tabular" required />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="in-start">Entrada</label>
+              <input id="in-start" type="time" class="ui-input tabular" value="08:00" required />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="in-end">Salida</label>
+              <input id="in-end" type="time" class="ui-input tabular" value="19:00" required />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="in-break">Descanso (min)</label>
+              <input id="in-break" type="number" min="0" max="600" step="5" class="ui-input tabular" value="60" />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="in-stipulated">
+                <span>Estipuladas (h)</span>
+                <button id="btn-zero-stip" type="button" class="inline-link-btn" title="Liquidar todo el turno sin descontar horas estipuladas">0 h</button>
+              </label>
+              <input id="in-stipulated" type="number" min="0" max="24" step="0.25" class="ui-input tabular" value="7" />
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="height:36px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>Agregar día</span>
+            </button>
+          </div>
+
+          <!-- Vista previa en vivo del cálculo y selección manual de conceptos -->
+          <div class="live-preview-box">
+            <div id="live-summary-line" class="live-summary-line tabular"></div>
+
+            <div class="live-selectors-grid">
+              <div class="live-slot">
+                <div class="live-slot-head">
+                  <span class="badge badge-day">Diurnas (6:00 a. m. – 7:00 p. m.)</span>
+                  <strong id="live-diurna-hrs" class="tabular">0.00 h</strong>
+                </div>
+                <select id="in-diurna-code" class="ui-select" aria-label="Concepto para horas diurnas"></select>
+                <div id="live-diurna-math" class="live-slot-sub tabular"></div>
+              </div>
+
+              <div class="live-slot">
+                <div class="live-slot-head">
+                  <span class="badge badge-night">Nocturnas (7:00 p. m. – 6:00 a. m.)</span>
+                  <strong id="live-nocturna-hrs" class="tabular">0.00 h</strong>
+                </div>
+                <select id="in-nocturna-code" class="ui-select" aria-label="Concepto para horas nocturnas"></select>
+                <div id="live-nocturna-math" class="live-slot-sub tabular"></div>
+              </div>
+
+              <div class="live-total-pill tabular">
+                <span>Subtotal de este día</span>
+                <strong id="live-day-total">$ 0</strong>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 4. TABLA DE REGISTRO DETALLADO POR DÍA -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">3. Registro de Días</h2>
+          <p class="card-subtitle">Puedes ajustar el concepto aplicado a las horas diurnas o nocturnas directamente desde cada fila.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="entries-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Turno y Descanso</th>
+              <th class="num">Netas / Estip.</th>
+              <th>Horas Diurnas y Concepto</th>
+              <th>Horas Nocturnas y Concepto</th>
+              <th class="num">Valor Día</th>
+              <th class="num" style="width:48px;"></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-entries"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. LIQUIDACIÓN SUGERIDA POR CONCEPTO -->
+    <section class="split-bottom">
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">4. Liquidación Sugerida por Concepto</h2>
+            <p class="card-subtitle">Resumen consolidado listo para reportar a nómina o descargar en PDF.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="breakdown-table">
+            <thead>
+              <tr>
+                <th>Concepto (Colombia 2026)</th>
+                <th class="num">Tasa Aplicada</th>
+                <th class="num">Horas</th>
+                <th class="num">Valor Hora (Base + %)</th>
+                <th class="num">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-breakdown"></tbody>
+            <tfoot id="tfoot-breakdown"></tfoot>
+          </table>
+        </div>
+        <div class="note-strip">
+          <strong>Referencia normativa Colombia (vigente desde Julio/Agosto 2026):</strong> Jornada máxima de 42 h/semana (divisor 210 h/mes), franja nocturna de 7:00 p. m. a 6:00 a. m. y recargo dominical/festivo del 90 %. Todos los valores unitarios suman la hora base más el porcentaje correspondiente sobre esa base.
+        </div>
+      </article>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       MODAL DE CONFIRMACIÓN (SIN confirm())
+       ======================================================================== -->
+  <div id="clear-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="clear-modal-title">
+    <div class="modal-card">
+      <div>
+        <h3 id="clear-modal-title" class="modal-title">¿Limpiar todos los registros?</h3>
+        <p class="modal-desc">
+          Se eliminarán los días cargados actualmente. Los datos base de salario y divisor permanecerán listos para un nuevo cálculo.
+        </p>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-cancel-clear" type="button" class="btn btn-secondary">Cancelar</button>
+        <button id="btn-confirm-clear" type="button" class="btn btn-danger-solid">Sí, limpiar registros</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de notificaciones -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       LÓGICA COMPLETA EN JAVASCRIPT PURO (SIN DEPENDENCIAS)
+       ======================================================================== -->
+  <script>
+    (() => {
+      const STORAGE_KEY = 'horas_extras_co_2026_v4';
+      const SMLMV_2026 = 1750905;
+
+      // Porcentajes oficiales vigentes en Colombia desde Julio/Agosto 2026.
+      // Cada concepto calcula estrictamente: Base + (Base * surchargePct / 100)
+      const RATES_2026 = {
+        HED:   { code: 'HED',   label: 'Hora Extra Diurna',                  surchargePct: 25,  pctLabel: 'Base + 25 %' },
+        RN:    { code: 'RN',    label: 'Recargo Nocturno Ordinario',         surchargePct: 35,  pctLabel: 'Base + 35 %' },
+        HEN:   { code: 'HEN',   label: 'Hora Extra Nocturna',                surchargePct: 75,  pctLabel: 'Base + 75 %' },
+        RDF:   { code: 'RDF',   label: 'Recargo Dominical/Festivo Diurno',   surchargePct: 90,  pctLabel: 'Base + 90 %' },
+        HEDDF: { code: 'HEDDF', label: 'Hora Extra Diurna Dom. / Fest.',     surchargePct: 115, pctLabel: 'Base + 115 %' },
+        RNDF:  { code: 'RNDF',  label: 'Recargo Nocturno Dom. / Fest.',      surchargePct: 125, pctLabel: 'Base + 125 %' },
+        HENDF: { code: 'HENDF', label: 'Hora Extra Nocturna Dom. / Fest.',   surchargePct: 165, pctLabel: 'Base + 165 %' },
+        NONE:  { code: 'NONE',  label: 'No liquidar (solo registro)',        surchargePct: 0,   pctLabel: '0 %' },
+      };
+
+      const DIURNA_OPTIONS = ['HED', 'RDF', 'HEDDF', 'NONE'];
+      const NOCTURNA_OPTIONS = ['HEN', 'RN', 'HENDF', 'RNDF', 'NONE'];
+
+      // ======================================================================
+      // ESTADO Y PERSISTENCIA
+      // ======================================================================
+      function getTodayISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function createDefaultState() {
+        return {
+          name: '',
+          doc: '',
+          period: '1 al 15 de Diciembre 2026',
+          salary: SMLMV_2026,
+          divisor: 210,
+          stipulated: 7,
+          defaultBreak: 60,
+          entries: [],
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          return {
+            name: String(parsed.name || ''),
+            doc: String(parsed.doc || ''),
+            period: String(parsed.period || ''),
+            salary: Number.isFinite(Number(parsed.salary)) ? Number(parsed.salary) : SMLMV_2026,
+            divisor: Number(parsed.divisor) > 0 ? Number(parsed.divisor) : 210,
+            stipulated: Number(parsed.stipulated) >= 0 ? Number(parsed.stipulated) : 7,
+            defaultBreak: Number(parsed.defaultBreak) >= 0 ? Number(parsed.defaultBreak) : 60,
+            entries: Array.isArray(parsed.entries)
+              ? parsed.entries.map((e) => ({
+                  id: String(e.id || Math.random().toString(36).slice(2)),
+                  date: String(e.date || getTodayISO()),
+                  start: String(e.start || '08:00'),
+                  end: String(e.end || '18:00'),
+                  breakMin: Number(e.breakMin) >= 0 ? Number(e.breakMin) : 0,
+                  stipulated: Number(e.stipulated) >= 0 ? Number(e.stipulated) : 0,
+                  diurnaCode: RATES_2026[e.diurnaCode] ? e.diurnaCode : 'HED',
+                  nocturnaCode: RATES_2026[e.nocturnaCode] ? e.nocturnaCode : 'HEN',
+                }))
+              : [],
+          };
+        } catch (err) {
+          console.warn('No se pudo cargar el estado guardado:', err);
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('Error guardando estado:', err);
+        }
+      }
+
+      // ======================================================================
+      // UTILIDADES DE FORMATO Y CÁLCULO
+      // ======================================================================
+      function escapeHtml(str = '') {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatCOP(value) {
+        const num = Math.round(Number(value) || 0);
+        const sign = num < 0 ? '-' : '';
+        const absStr = Math.abs(num)
+          .toString()
+          .replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return `${sign}$ ${absStr}`;
+      }
+
+      function formatHours(hours) {
+        return `${(Number(hours) || 0).toFixed(2)} h`;
+      }
+
+      function formatShortDate(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '—';
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        const days = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+        const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+        return `${days[dt.getDay()]} ${String(d).padStart(2, '0')} ${months[m - 1]}`;
+      }
+
+      function formatTime12(hhmm) {
+        if (!hhmm || !hhmm.includes(':')) return hhmm || '';
+        const [hRaw, mRaw] = hhmm.split(':').map(Number);
+        const period = hRaw >= 12 ? 'p.m.' : 'a.m.';
+        const h12 = hRaw % 12 === 0 ? 12 : hRaw % 12;
+        return `${h12}:${String(mRaw).padStart(2, '0')} ${period}`;
+      }
+
+      function parseTimeToMin(hhmm) {
+        if (!hhmm || !hhmm.includes(':')) return 0;
+        const [h, m] = hhmm.split(':').map(Number);
+        return (h || 0) * 60 + (m || 0);
+      }
+
+      function getHourlyRate() {
+        return state.divisor > 0 ? state.salary / state.divisor : 0;
+      }
+
+      // Fórmula exacta exigida: Base + (Base * % / 100)
+      function getConceptHourlyValue(hourlyRate, cfg) {
+        if (!cfg || cfg.code === 'NONE') return 0;
+        const surcharge = hourlyRate * (cfg.surchargePct / 100);
+        return hourlyRate + surcharge;
+      }
+
+      // Cálculo minuto a minuto de horas netas, excedentes y separación Diurna (6a-7p) / Nocturna (7p-6a)
+      function computeShiftMetrics(startStr, endStr, breakMinInput, stipulatedHoursInput, diurnaCode, nocturnaCode) {
+        const startMin = parseTimeToMin(startStr);
+        let endMin = parseTimeToMin(endStr);
+        if (endMin <= startMin) {
+          endMin += 1440; // Turno que cruza la medianoche
+        }
+
+        const grossMin = endMin - startMin;
+        const breakMin = Math.min(grossMin, Math.max(0, Number(breakMinInput) || 0));
+        const netMin = Math.max(0, grossMin - breakMin);
+        const stipulatedMin = Math.max(0, Math.round((Number(stipulatedHoursInput) || 0) * 60));
+        const extraMin = Math.max(0, netMin - stipulatedMin);
+
+        // Clasificar los últimos `extraMin` minutos trabajados del turno según horario Colombia 2026:
+        // Nocturna: 19:00 (1140) a 06:00 (360) | Diurna: 06:00 (360) a 19:00 (1140)
+        let diurnaMin = 0;
+        let nocturnaMin = 0;
+        const extraStart = endMin - extraMin;
+
+        for (let m = extraStart; m < endMin; m++) {
+          const mod = ((m % 1440) + 1440) % 1440;
+          if (mod >= 19 * 60 || mod < 6 * 60) {
+            nocturnaMin++;
+          } else {
+            diurnaMin++;
+          }
+        }
+
+        const grossH = grossMin / 60;
+        const netH = netMin / 60;
+        const stipulatedH = stipulatedMin / 60;
+        const extraH = extraMin / 60;
+        const diurnaH = diurnaMin / 60;
+        const nocturnaH = nocturnaMin / 60;
+
+        const hourlyRate = getHourlyRate();
+        const dCfg = RATES_2026[diurnaCode] || RATES_2026.HED;
+        const nCfg = RATES_2026[nocturnaCode] || RATES_2026.HEN;
+
+        const diurnaUnit = getConceptHourlyValue(hourlyRate, dCfg);
+        const nocturnaUnit = getConceptHourlyValue(hourlyRate, nCfg);
+        const diurnaPay = diurnaH * diurnaUnit;
+        const nocturnaPay = nocturnaH * nocturnaUnit;
+        const totalPay = diurnaPay + nocturnaPay;
+
+        return {
+          grossH,
+          breakMin,
+          netH,
+          stipulatedH,
+          extraH,
+          diurnaH,
+          nocturnaH,
+          dCfg,
+          nCfg,
+          diurnaUnit,
+          nocturnaUnit,
+          diurnaPay,
+          nocturnaPay,
+          totalPay,
+          crossesMidnight: endMin > 1440,
+        };
+      }
+
+      function computeTotals() {
+        const byCode = {};
+        Object.keys(RATES_2026).forEach((k) => {
+          if (k !== 'NONE') byCode[k] = 0;
+        });
+
+        let totalWorked = 0;
+        let totalExtra = 0;
+        let totalDiurna = 0;
+        let totalNocturna = 0;
+        let grandTotal = 0;
+
+        const computedEntries = state.entries.map((entry) => {
+          const m = computeShiftMetrics(
+            entry.start,
+            entry.end,
+            entry.breakMin,
+            entry.stipulated,
+            entry.diurnaCode,
+            entry.nocturnaCode
+          );
+
+          totalWorked += m.netH;
+          totalExtra += m.extraH;
+          totalDiurna += m.diurnaH;
+          totalNocturna += m.nocturnaH;
+          grandTotal += m.totalPay;
+
+          if (m.diurnaH > 0 && entry.diurnaCode !== 'NONE') {
+            byCode[entry.diurnaCode] += m.diurnaH;
+          }
+          if (m.nocturnaH > 0 && entry.nocturnaCode !== 'NONE') {
+            byCode[entry.nocturnaCode] += m.nocturnaH;
+          }
+
+          return { entry, m };
+        });
+
+        return {
+          computedEntries,
+          byCode,
+          totalWorked,
+          totalExtra,
+          totalDiurna,
+          totalNocturna,
+          grandTotal,
+        };
+      }
+
+      function showToast(message, duration = 2600) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        container.innerHTML = '';
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), duration);
+      }
+
+      function buildConceptOptionsHtml(options, selectedCode) {
+        const rate = getHourlyRate();
+        return options
+          .map((code) => {
+            const cfg = RATES_2026[code];
+            const unitVal = getConceptHourlyValue(rate, cfg);
+            const label =
+              code === 'NONE'
+                ? 'No liquidar ($ 0)'
+                : `${cfg.code} · ${cfg.label} (${cfg.pctLabel} = ${formatCOP(unitVal)})`;
+            return `<option value="${code}" ${code === selectedCode ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+          })
+          .join('');
+      }
+
+      // ======================================================================
+      // RENDERIZADO DE LA INTERFAZ
+      // ======================================================================
+      function renderLiveEntryPreview() {
+        const start = document.getElementById('in-start').value || '08:00';
+        const end = document.getElementById('in-end').value || '19:00';
+        const breakMin = document.getElementById('in-break').value;
+        const stipulated = document.getElementById('in-stipulated').value;
+
+        const dSelect = document.getElementById('in-diurna-code');
+        const nSelect = document.getElementById('in-nocturna-code');
+
+        const curD = dSelect.value || 'HED';
+        const curN = nSelect.value || 'HEN';
+
+        dSelect.innerHTML = buildConceptOptionsHtml(DIURNA_OPTIONS, curD);
+        nSelect.innerHTML = buildConceptOptionsHtml(NOCTURNA_OPTIONS, curN);
+
+        const m = computeShiftMetrics(start, end, breakMin, stipulated, dSelect.value, nSelect.value);
+
+        document.getElementById('live-summary-line').innerHTML = `
+          <span>
+            Turno: <strong>${formatTime12(start)} – ${formatTime12(end)}${m.crossesMidnight ? ' (+1 día)' : ''}</strong>
+            &nbsp;·&nbsp; Brutas <strong>${formatHours(m.grossH)}</strong> − Descanso <strong>${m.breakMin} min</strong> = Netas <strong>${formatHours(m.netH)}</strong>
+          </span>
+          <span>
+            Excedentes a liquidar: <strong>${formatHours(m.netH)} − ${formatHours(m.stipulatedH)} = ${formatHours(m.extraH)}</strong>
+          </span>
+        `;
+
+        document.getElementById('live-diurna-hrs').textContent = formatHours(m.diurnaH);
+        document.getElementById('live-nocturna-hrs').textContent = formatHours(m.nocturnaH);
+
+        document.getElementById('live-diurna-math').textContent =
+          m.diurnaH > 0
+            ? m.dCfg.code === 'NONE'
+              ? 'Marcado como no liquidar ($ 0)'
+              : `${formatHours(m.diurnaH)} × ${formatCOP(m.diurnaUnit)} (${m.dCfg.pctLabel}) = ${formatCOP(m.diurnaPay)}`
+            : 'Sin horas excedentes en franja diurna';
+
+        document.getElementById('live-nocturna-math').textContent =
+          m.nocturnaH > 0
+            ? m.nCfg.code === 'NONE'
+              ? 'Marcado como no liquidar ($ 0)'
+              : `${formatHours(m.nocturnaH)} × ${formatCOP(m.nocturnaUnit)} (${m.nCfg.pctLabel}) = ${formatCOP(m.nocturnaPay)}`
+            : 'Sin horas excedentes en franja nocturna';
+
+        document.getElementById('live-day-total').textContent = formatCOP(m.totalPay);
+      }
+
+      function renderAll() {
+        const hourlyRate = getHourlyRate();
+        const totals = computeTotals();
+
+        // 1. Base horaria y encabezados de referencia
+        document.getElementById('out-hourly-rate').textContent = formatCOP(hourlyRate);
+        document.getElementById('out-hourly-formula').textContent = `÷ ${state.divisor} h`;
+        document.getElementById('ref-base-inline').textContent = formatCOP(hourlyRate);
+        document.getElementById('ref-divisor').textContent = state.divisor;
+
+        // 2. Tabla de tarifas junto a la base (Base + % = Valor Hora)
+        const ratesBody = document.getElementById('tbody-rates');
+        ratesBody.innerHTML = Object.values(RATES_2026)
+          .filter((cfg) => cfg.code !== 'NONE')
+          .map((cfg) => {
+            const surchargeVal = hourlyRate * (cfg.surchargePct / 100);
+            const unitVal = hourlyRate + surchargeVal;
+            return `
+              <tr>
+                <td>
+                  <strong>${cfg.code}</strong> · ${cfg.label}
+                  <div class="rate-pct">+${cfg.surchargePct} % sobre la base</div>
+                </td>
+                <td class="num tabular">
+                  <span class="rate-formula">${formatCOP(hourlyRate)} + ${formatCOP(surchargeVal)}</span>
+                </td>
+                <td class="num tabular" style="font-weight:700; white-space:nowrap;">${formatCOP(unitVal)}</td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        // 3. KPIs
+        document.getElementById('kpi-worked').textContent = formatHours(totals.totalWorked);
+        document.getElementById('kpi-days').textContent =
+          state.entries.length === 1 ? '1 día registrado' : `${state.entries.length} días registrados`;
+        document.getElementById('kpi-extra').textContent = formatHours(totals.totalExtra);
+        document.getElementById('kpi-split').textContent = `${totals.totalDiurna.toFixed(2)} / ${totals.totalNocturna.toFixed(2)} h`;
+        document.getElementById('kpi-total').textContent = formatCOP(totals.grandTotal);
+
+        // 4. Tabla de días registrados
+        const entriesBody = document.getElementById('tbody-entries');
+        if (!totals.computedEntries.length) {
+          entriesBody.innerHTML = `
+            <tr>
+              <td colspan="7" class="empty-row">
+                Aún no hay días registrados. Usa el formulario superior o haz clic en <strong>Ejemplo</strong> para probar la liquidación.
+              </td>
+            </tr>
+          `;
+        } else {
+          entriesBody.innerHTML = totals.computedEntries
+            .map(({ entry, m }) => {
+              const dCell =
+                m.diurnaH > 0
+                  ? `
+                    <div class="cell-stack">
+                      <div><span class="badge badge-day tabular">${formatHours(m.diurnaH)}</span></div>
+                      <select class="ui-select-compact" data-row-id="${escapeHtml(entry.id)}" data-row-field="diurnaCode" aria-label="Concepto diurno">
+                        ${buildConceptOptionsHtml(DIURNA_OPTIONS, entry.diurnaCode)}
+                      </select>
+                    </div>
+                  `
+                  : `<span class="badge badge-muted tabular">0.00 h</span>`;
+
+              const nCell =
+                m.nocturnaH > 0
+                  ? `
+                    <div class="cell-stack">
+                      <div><span class="badge badge-night tabular">${formatHours(m.nocturnaH)}</span></div>
+                      <select class="ui-select-compact" data-row-id="${escapeHtml(entry.id)}" data-row-field="nocturnaCode" aria-label="Concepto nocturno">
+                        ${buildConceptOptionsHtml(NOCTURNA_OPTIONS, entry.nocturnaCode)}
+                      </select>
+                    </div>
+                  `
+                  : `<span class="badge badge-muted tabular">0.00 h</span>`;
+
+              return `
+                <tr>
+                  <td>
+                    <div style="font-weight:600;">${escapeHtml(formatShortDate(entry.date))}</div>
+                    <div class="cell-sub tabular">${escapeHtml(entry.date)}</div>
+                  </td>
+                  <td>
+                    <div class="tabular">${formatTime12(entry.start)} – ${formatTime12(entry.end)}${m.crossesMidnight ? ' (+1d)' : ''}</div>
+                    <div class="cell-sub tabular">Descanso: ${m.breakMin} min</div>
+                  </td>
+                  <td class="num tabular">
+                    <div style="font-weight:600;">${formatHours(m.netH)}</div>
+                    <div class="cell-sub">Estip: ${formatHours(m.stipulatedH)}</div>
+                  </td>
+                  <td>${dCell}</td>
+                  <td>${nCell}</td>
+                  <td class="num tabular" style="font-weight:700; white-space:nowrap;">${formatCOP(m.totalPay)}</td>
+                  <td class="num">
+                    <button type="button" class="btn-icon" data-del-id="${escapeHtml(entry.id)}" title="Eliminar día" aria-label="Eliminar día">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                    </button>
+                  </td>
+                </tr>
+              `;
+            })
+            .join('');
+        }
+
+        // 5. Tabla de liquidación sugerida por concepto
+        const breakdownBody = document.getElementById('tbody-breakdown');
+        const breakdownFoot = document.getElementById('tfoot-breakdown');
+        const activeCodes = Object.keys(totals.byCode).filter((code) => totals.byCode[code] > 0.0001);
+
+        if (!activeCodes.length) {
+          breakdownBody.innerHTML = `
+            <tr>
+              <td colspan="5" class="empty-row">
+                Cuando agregues días con horas excedentes, aquí aparecerá el resumen agrupado por concepto.
+              </td>
+            </tr>
+          `;
+          breakdownFoot.innerHTML = '';
+        } else {
+          breakdownBody.innerHTML = activeCodes
+            .map((code) => {
+              const cfg = RATES_2026[code];
+              const hrs = totals.byCode[code];
+              const unitVal = getConceptHourlyValue(hourlyRate, cfg);
+              const sub = hrs * unitVal;
+              return `
+                <tr>
+                  <td><strong>${cfg.code}</strong> · ${cfg.label}</td>
+                  <td class="num tabular"><span class="rate-pct">${cfg.pctLabel}</span></td>
+                  <td class="num tabular">${formatHours(hrs)}</td>
+                  <td class="num tabular">${formatCOP(unitVal)}</td>
+                  <td class="num tabular" style="font-weight:700;">${formatCOP(sub)}</td>
+                </tr>
+              `;
+            })
+            .join('');
+
+          breakdownFoot.innerHTML = `
+            <tr>
+              <td colspan="4">TOTAL LIQUIDACIÓN SUGERIDA</td>
+              <td class="num tabular">${formatCOP(totals.grandTotal)}</td>
+            </tr>
+          `;
+        }
+
+        renderLiveEntryPreview();
+      }
+
+      function syncConfigInputs() {
+        document.getElementById('cfg-name').value = state.name;
+        document.getElementById('cfg-doc').value = state.doc;
+        document.getElementById('cfg-period').value = state.period;
+        document.getElementById('cfg-salary').value = state.salary;
+        document.getElementById('cfg-divisor').value = state.divisor;
+        document.getElementById('cfg-stipulated').value = state.stipulated;
+        document.getElementById('cfg-default-break').value = state.defaultBreak;
+
+        document.getElementById('in-break').value = state.defaultBreak;
+        document.getElementById('in-stipulated').value = state.stipulated;
+        if (!document.getElementById('in-date').value) {
+          document.getElementById('in-date').value = getTodayISO();
+        }
+      }
+
+      // ======================================================================
+      // EVENTOS DE USUARIO
+      // ======================================================================
+      const bindConfigInput = (id, key, isNum = false) => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', () => {
+          if (isNum) {
+            const val = Number(el.value);
+            state[key] = Number.isFinite(val) && val >= 0 ? val : 0;
+            if (key === 'stipulated') document.getElementById('in-stipulated').value = state.stipulated;
+            if (key === 'defaultBreak') document.getElementById('in-break').value = state.defaultBreak;
+          } else {
+            state[key] = el.value;
+          }
+          saveState();
+          renderAll();
+        });
+      };
+
+      bindConfigInput('cfg-name', 'name');
+      bindConfigInput('cfg-doc', 'doc');
+      bindConfigInput('cfg-period', 'period');
+      bindConfigInput('cfg-salary', 'salary', true);
+      bindConfigInput('cfg-divisor', 'divisor', true);
+      bindConfigInput('cfg-stipulated', 'stipulated', true);
+      bindConfigInput('cfg-default-break', 'defaultBreak', true);
+
+      document.getElementById('btn-smlmv').addEventListener('click', () => {
+        state.salary = SMLMV_2026;
+        state.divisor = 210;
+        syncConfigInputs();
+        saveState();
+        renderAll();
+        showToast('SMLMV 2026 ($ 1.750.905 ÷ 210 h) aplicado');
+      });
+
+      document.getElementById('btn-zero-stip').addEventListener('click', () => {
+        document.getElementById('in-stipulated').value = 0;
+        renderLiveEntryPreview();
+      });
+
+      ['in-start', 'in-end', 'in-break', 'in-stipulated', 'in-diurna-code', 'in-nocturna-code'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', renderLiveEntryPreview);
+        document.getElementById(id).addEventListener('change', renderLiveEntryPreview);
+      });
+
+      document.getElementById('day-form').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const date = document.getElementById('in-date').value || getTodayISO();
+        const start = document.getElementById('in-start').value || '08:00';
+        const end = document.getElementById('in-end').value || '19:00';
+        const breakMin = Math.max(0, Number(document.getElementById('in-break').value) || 0);
+        const stipulated = Math.max(0, Number(document.getElementById('in-stipulated').value) || 0);
+        const diurnaCode = document.getElementById('in-diurna-code').value || 'HED';
+        const nocturnaCode = document.getElementById('in-nocturna-code').value || 'HEN';
+
+        state.entries.push({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          date,
+          start,
+          end,
+          breakMin,
+          stipulated,
+          diurnaCode,
+          nocturnaCode,
+        });
+
+        // Ordenar cronológicamente por fecha
+        state.entries.sort((a, b) => a.date.localeCompare(b.date));
+
+        // Avanzar un día en el selector para agilizar el registro
+        const [y, m, d] = date.split('-').map(Number);
+        if (y && m && d) {
+          const next = new Date(y, m - 1, d + 1);
+          const ny = next.getFullYear();
+          const nm = String(next.getMonth() + 1).padStart(2, '0');
+          const nd = String(next.getDate()).padStart(2, '0');
+          document.getElementById('in-date').value = `${ny}-${nm}-${nd}`;
+        }
+
+        saveState();
+        renderAll();
+        showToast('Día agregado al registro');
+      });
+
+      // Cambiar concepto inline o eliminar fila
+      document.getElementById('tbody-entries').addEventListener('change', (ev) => {
+        const sel = ev.target.closest('select[data-row-id]');
+        if (!sel) return;
+        const entry = state.entries.find((e) => e.id === sel.dataset.rowId);
+        if (!entry) return;
+        entry[sel.dataset.rowField] = sel.value;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('tbody-entries').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('button[data-del-id]');
+        if (!btn) return;
+        state.entries = state.entries.filter((e) => e.id !== btn.dataset.delId);
+        saveState();
+        renderAll();
+        showToast('Registro eliminado');
+      });
+
+      // Cargar datos de ejemplo
+      document.getElementById('btn-sample').addEventListener('click', () => {
+        state.name = 'Camilo Andrés Rojas';
+        state.doc = 'CC 1.144.082.391 · Auxiliar de Operaciones';
+        state.period = '1 al 15 de Diciembre 2026';
+        state.salary = SMLMV_2026;
+        state.divisor = 210;
+        state.stipulated = 7;
+        state.defaultBreak = 60;
+        state.entries = [
+          {
+            id: 'ex1',
+            date: '2026-12-01',
+            start: '08:00',
+            end: '18:00',
+            breakMin: 60,
+            stipulated: 7,
+            diurnaCode: 'HED',
+            nocturnaCode: 'HEN',
+          },
+          {
+            id: 'ex2',
+            date: '2026-12-03',
+            start: '09:00',
+            end: '21:00',
+            breakMin: 60,
+            stipulated: 7,
+            diurnaCode: 'HED',
+            nocturnaCode: 'HEN',
+          },
+          {
+            id: 'ex3',
+            date: '2026-12-06',
+            start: '08:00',
+            end: '16:00',
+            breakMin: 60,
+            stipulated: 0,
+            diurnaCode: 'RDF',
+            nocturnaCode: 'RNDF',
+          },
+          {
+            id: 'ex4',
+            date: '2026-12-08',
+            start: '13:00',
+            end: '22:00',
+            breakMin: 60,
+            stipulated: 7,
+            diurnaCode: 'HEDDF',
+            nocturnaCode: 'HENDF',
+          },
+        ];
+        syncConfigInputs();
+        saveState();
+        renderAll();
+        showToast('Ejemplo de 4 turnos cargado');
+      });
+
+      // Modal para limpiar registros
+      const clearModal = document.getElementById('clear-modal');
+      document.getElementById('btn-clear').addEventListener('click', () => {
+        clearModal.classList.add('open');
+      });
+      document.getElementById('btn-cancel-clear').addEventListener('click', () => {
+        clearModal.classList.remove('open');
+      });
+      clearModal.addEventListener('click', (ev) => {
+        if (ev.target === clearModal) clearModal.classList.remove('open');
+      });
+      document.getElementById('btn-confirm-clear').addEventListener('click', () => {
+        state.entries = [];
+        clearModal.classList.remove('open');
+        saveState();
+        renderAll();
+        showToast('Registros eliminados');
+      });
+
+      // ======================================================================
+      // GENERADOR NATIVO DE PDF 1.4 MINIMALISTA (100% OFFLINE)
+      // ======================================================================
+      const WINANSI_MAP = {
+        0x20AC: 0x80, 0x201A: 0x82, 0x201E: 0x84, 0x2026: 0x85,
+        0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94,
+        0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97,
+      };
+
+      function pdfEscape(str = '') {
+        let out = '';
+        const text = String(str);
+        for (let i = 0; i < text.length; i++) {
+          const code = text.charCodeAt(i);
+          if (code === 0x5C) out += '\\\\';
+          else if (code === 0x28) out += '\\(';
+          else if (code === 0x29) out += '\\)';
+          else if (code >= 0x20 && code <= 0x7E) out += text[i];
+          else if (code >= 0xA0 && code <= 0xFF) out += '\\' + code.toString(8).padStart(3, '0');
+          else if (WINANSI_MAP[code] !== undefined) out += '\\' + WINANSI_MAP[code].toString(8).padStart(3, '0');
+          else out += ' ';
+        }
+        return out;
+      }
+
+      const HELV_W = {
+        ' ': 278, '!': 278, '"': 355, '$': 556, '%': 889, '&': 667, '(': 333, ')': 333,
+        '+': 584, ',': 278, '-': 333, '.': 278, '/': 278, '0': 556, '1': 556, '2': 556,
+        '3': 556, '4': 556, '5': 556, '6': 556, '7': 556, '8': 556, '9': 556, ':': 278,
+        'A': 667, 'B': 667, 'C': 722, 'D': 722, 'E': 667, 'F': 611, 'G': 778, 'H': 722,
+        'I': 278, 'J': 500, 'K': 667, 'L': 556, 'M': 833, 'N': 722, 'O': 778, 'P': 667,
+        'Q': 778, 'R': 722, 'S': 667, 'T': 611, 'U': 722, 'V': 667, 'W': 944, 'X': 667,
+        'Y': 667, 'Z': 611, 'a': 556, 'b': 556, 'c': 500, 'd': 556, 'e': 556, 'f': 278,
+        'g': 556, 'h': 556, 'i': 222, 'j': 222, 'k': 500, 'l': 222, 'm': 833, 'n': 556,
+        'o': 556, 'p': 556, 'q': 556, 'r': 333, 's': 500, 't': 278, 'u': 556, 'v': 500,
+        'w': 722, 'x': 500, 'y': 500, 'z': 500, 'á': 556, 'é': 556, 'í': 222, 'ó': 556,
+        'ú': 556, 'ñ': 556, 'Á': 667, 'É': 667, 'Í': 278, 'Ó': 778, 'Ú': 722, 'Ñ': 722,
+        '•': 350, '·': 278, '–': 556, '—': 1000, '÷': 584,
+      };
+
+      function measureW(str, size, bold = false) {
+        let sum = 0;
+        const s = String(str || '');
+        for (let i = 0; i < s.length; i++) sum += HELV_W[s[i]] || 540;
+        return (sum / 1000) * size * (bold ? 1.05 : 1);
+      }
+
+      function truncateStr(str, maxW, size, bold = false) {
+        const s = String(str || '');
+        if (measureW(s, size, bold) <= maxW) return s;
+        let out = s;
+        while (out.length > 1 && measureW(out + '...', size, bold) > maxW) {
+          out = out.slice(0, -1);
+        }
+        return out + '...';
+      }
+
+      function buildReportPdfBytes() {
+        const PAGE_W = 612;
+        const PAGE_H = 792;
+        const M_X = 46;
+        const M_TOP = 50;
+        const M_BOT = 48;
+        const hourlyRate = getHourlyRate();
+        const totals = computeTotals();
+
+        const pages = [];
+        let ops = [];
+        let y = PAGE_H - M_TOP;
+
+        const newPage = () => {
+          if (ops.length) pages.push(ops.join('\n'));
+          ops = [];
+          y = PAGE_H - M_TOP;
+        };
+
+        const ensure = (need) => {
+          if (y - need < M_BOT) newPage();
+        };
+
+        const text = (str, x, baselineY, font = 'F1', size = 9, align = 'left', gray = 0.1) => {
+          if (str === undefined || str === null || str === '') return;
+          const isBold = font === 'F2';
+          let drawX = x;
+          if (align === 'right') drawX = x - measureW(str, size, isBold);
+          else if (align === 'center') drawX = x - measureW(str, size, isBold) / 2;
+          ops.push(
+            `${gray.toFixed(2)} g BT /${font} ${size} Tf 1 0 0 1 ${drawX.toFixed(2)} ${baselineY.toFixed(2)} Tm (${pdfEscape(str)}) Tj ET`
+          );
+        };
+
+        const line = (x1, y1, x2, y2, w = 0.5, gray = 0.85) => {
+          ops.push(
+            `${w.toFixed(2)} w ${gray.toFixed(2)} G ${x1.toFixed(2)} ${y1.toFixed(2)} m ${x2.toFixed(2)} ${y2.toFixed(2)} l S`
+          );
+        };
+
+        // --- ENCABEZADO MINIMALISTA ---
+        text('REPORTE DE HORAS EXTRAS', M_X, y, 'F2', 14.5, 'left', 0.08);
+        text(state.period || 'Período sin especificar', PAGE_W - M_X, y + 1, 'F1', 9, 'right', 0.42);
+        y -= 15;
+        text('Liquidación según normativa Colombia 2026 (210 h/mes · Nocturna 7:00 p. m. – 6:00 a. m.)', M_X, y, 'F1', 8, 'left', 0.48);
+        y -= 11;
+        line(M_X, y, PAGE_W - M_X, y, 0.8, 0.15);
+        y -= 18;
+
+        // --- DATOS DEL EMPLEADO Y BASE ---
+        text('EMPLEADO', M_X, y, 'F2', 7.2, 'left', 0.50);
+        text('SALARIO BASE', 330, y, 'F2', 7.2, 'left', 0.50);
+        text('VALOR HORA BASE', PAGE_W - M_X, y, 'F2', 7.2, 'right', 0.50);
+        y -= 12;
+
+        text(truncateStr(state.name || 'Sin nombre registrado', 265, 10, true), M_X, y, 'F2', 10, 'left', 0.08);
+        text(`${formatCOP(state.salary)} / ${state.divisor} h`, 330, y, 'F1', 9.5, 'left', 0.12);
+        text(formatCOP(hourlyRate), PAGE_W - M_X, y, 'F2', 10, 'right', 0.08);
+        y -= 12;
+
+        if (state.doc) {
+          text(truncateStr(state.doc, 270, 8.5, false), M_X, y, 'F1', 8.3, 'left', 0.42);
+        }
+        text(
+          `Trabajadas: ${formatHours(totals.totalWorked)}  ·  Excedentes: ${formatHours(totals.totalExtra)}`,
+          PAGE_W - M_X,
+          y,
+          'F1',
+          8.3,
+          'right',
+          0.42
+        );
+        y -= 14;
+        line(M_X, y, PAGE_W - M_X, y, 0.4, 0.86);
+        y -= 22;
+
+        // --- SECCIÓN 1: REGISTRO DETALLADO POR DÍA ---
+        text('1. DETALLE POR DÍA', M_X, y, 'F2', 8.5, 'left', 0.15);
+        y -= 14;
+
+        const cols = [
+          { label: 'FECHA', x: M_X, align: 'left' },
+          { label: 'HORARIO', x: 118, align: 'left' },
+          { label: 'NETA / EST.', x: 266, align: 'right' },
+          { label: 'DIURNAS', x: 368, align: 'right' },
+          { label: 'NOCTURNAS', x: 472, align: 'right' },
+          { label: 'SUBTOTAL', x: PAGE_W - M_X, align: 'right' },
+        ];
+
+        const drawDayHeader = () => {
+          cols.forEach((c) => text(c.label, c.x, y, 'F2', 7.2, c.align, 0.45));
+          y -= 6;
+          line(M_X, y, PAGE_W - M_X, y, 0.5, 0.78);
+          y -= 12;
+        };
+
+        drawDayHeader();
+
+        if (!totals.computedEntries.length) {
+          text('Sin registros cargados.', M_X, y, 'F1', 8.5, 'left', 0.50);
+          y -= 18;
+        } else {
+          totals.computedEntries.forEach(({ entry, m }) => {
+            if (y - 22 < M_BOT) {
+              newPage();
+              drawDayHeader();
+            }
+            const dTxt =
+              m.diurnaH > 0
+                ? `${m.diurnaH.toFixed(2)}h (${entry.diurnaCode === 'NONE' ? 'N/L' : entry.diurnaCode})`
+                : '—';
+            const nTxt =
+              m.nocturnaH > 0
+                ? `${m.nocturnaH.toFixed(2)}h (${entry.nocturnaCode === 'NONE' ? 'N/L' : entry.nocturnaCode})`
+                : '—';
+
+            text(formatShortDate(entry.date), cols[0].x, y, 'F2', 8.2, 'left', 0.12);
+            text(`${entry.start}–${entry.end} (-${m.breakMin}m)`, cols[1].x, y, 'F1', 8.1, 'left', 0.25);
+            text(`${m.netH.toFixed(2)} / ${m.stipulatedH.toFixed(2)}h`, cols[2].x, y, 'F1', 8.1, 'right', 0.25);
+            text(dTxt, cols[3].x, y, 'F1', 8.1, 'right', 0.18);
+            text(nTxt, cols[4].x, y, 'F1', 8.1, 'right', 0.18);
+            text(formatCOP(m.totalPay), cols[5].x, y, 'F2', 8.2, 'right', 0.08);
+            y -= 6;
+            line(M_X, y, PAGE_W - M_X, y, 0.3, 0.91);
+            y -= 12;
+          });
+        }
+
+        y -= 12;
+
+        // --- SECCIÓN 2: LIQUIDACIÓN POR CONCEPTO ---
+        ensure(80);
+        text('2. LIQUIDACIÓN POR CONCEPTO (BASE + %)', M_X, y, 'F2', 8.5, 'left', 0.15);
+        y -= 14;
+
+        const bCols = [
+          { label: 'CONCEPTO', x: M_X, align: 'left' },
+          { label: 'TASA', x: 318, align: 'right' },
+          { label: 'HORAS', x: 392, align: 'right' },
+          { label: 'VALOR HORA', x: 478, align: 'right' },
+          { label: 'SUBTOTAL', x: PAGE_W - M_X, align: 'right' },
+        ];
+
+        bCols.forEach((c) => text(c.label, c.x, y, 'F2', 7.2, c.align, 0.45));
+        y -= 6;
+        line(M_X, y, PAGE_W - M_X, y, 0.5, 0.78);
+        y -= 12;
+
+        const activeCodes = Object.keys(totals.byCode).filter((code) => totals.byCode[code] > 0.0001);
+        if (!activeCodes.length) {
+          text('No hay horas liquidadas en este reporte.', M_X, y, 'F1', 8.5, 'left', 0.50);
+          y -= 18;
+        } else {
+          activeCodes.forEach((code) => {
+            ensure(18);
+            const cfg = RATES_2026[code];
+            const hrs = totals.byCode[code];
+            const unitVal = getConceptHourlyValue(hourlyRate, cfg);
+            const sub = hrs * unitVal;
+            text(`${cfg.code} · ${cfg.label}`, bCols[0].x, y, 'F1', 8.3, 'left', 0.12);
+            text(cfg.pctLabel, bCols[1].x, y, 'F1', 8.0, 'right', 0.42);
+            text(formatHours(hrs), bCols[2].x, y, 'F1', 8.3, 'right', 0.12);
+            text(formatCOP(unitVal), bCols[3].x, y, 'F1', 8.3, 'right', 0.18);
+            text(formatCOP(sub), bCols[4].x, y, 'F2', 8.3, 'right', 0.08);
+            y -= 6;
+            line(M_X, y, PAGE_W - M_X, y, 0.35, 0.90);
+            y -= 12;
+          });
+        }
+
+        // Total limpio alineado a la derecha
+        ensure(36);
+        y -= 4;
+        line(340, y + 10, PAGE_W - M_X, y + 10, 0.9, 0.15);
+        text('TOTAL A REPORTAR', 465, y - 3, 'F2', 9, 'right', 0.25);
+        text(formatCOP(totals.grandTotal), PAGE_W - M_X, y - 3, 'F2', 11.5, 'right', 0.05);
+        y -= 12;
+        line(340, y, PAGE_W - M_X, y, 0.4, 0.70);
+
+        // Bloque discreto de firmas
+        ensure(64);
+        y -= 42;
+        line(M_X, y, M_X + 185, y, 0.45, 0.65);
+        line(PAGE_W - M_X - 185, y, PAGE_W - M_X, y, 0.45, 0.65);
+        y -= 11;
+        text(state.name ? truncateStr(state.name, 185, 8) : 'Firma del empleado', M_X, y, 'F1', 8, 'left', 0.42);
+        text('Revisado / Aprobado por', PAGE_W - M_X - 185, y, 'F1', 8, 'left', 0.42);
+
+        if (ops.length || !pages.length) pages.push(ops.join('\n'));
+
+        // Ensamblaje PDF 1.4
+        const objects = [];
+        const pageIds = [];
+        const baseId = 5;
+        pages.forEach((_, idx) => pageIds.push(baseId + idx * 2));
+
+        objects[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+        objects[2] = `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`;
+        objects[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+        objects[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+
+        pages.forEach((stream, idx) => {
+          const pageId = baseId + idx * 2;
+          const contentId = pageId + 1;
+          objects[pageId] =
+            `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] ` +
+            `/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${contentId} 0 R >>`;
+          objects[contentId] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
+        });
+
+        let pdf = '%PDF-1.4\n';
+        const offsets = [0];
+        const totalObjs = objects.length - 1;
+        for (let i = 1; i <= totalObjs; i++) {
+          offsets[i] = pdf.length;
+          pdf += `${i} 0 obj\n${objects[i]}\nendobj\n`;
+        }
+        const xrefStart = pdf.length;
+        pdf += `xref\n0 ${totalObjs + 1}\n0000000000 65535 f \n`;
+        for (let i = 1; i <= totalObjs; i++) {
+          pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+        }
+        pdf += `trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+
+        const bytes = new Uint8Array(pdf.length);
+        for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xFF;
+        return bytes;
+      }
+
+      document.getElementById('btn-download-pdf').addEventListener('click', () => {
+        if (!state.entries.length) {
+          showToast('Agrega al menos un día antes de descargar el PDF', 3000);
+          return;
+        }
+        try {
+          const bytes = buildReportPdfBytes();
+          const blob = new Blob([bytes], { type: 'application/pdf' });
+          const url = URL.createObjectURL(blob);
+          const cleanName = (state.name || '')
+            .trim()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-zA-Z0-9\s]/g, '')
+            .replace(/\s+/g, '_');
+          const filename = cleanName ? `Horas_Extras_${cleanName}.pdf` : 'Reporte_Horas_Extras.pdf';
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast(`PDF descargado: ${filename}`);
+        } catch (err) {
+          console.error('Error generando PDF:', err);
+          showToast('No se pudo generar el PDF');
+        }
+      });
+
+      // Inicialización
+      syncConfigInputs();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
